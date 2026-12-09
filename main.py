@@ -15,10 +15,19 @@ ENTRY = (
 
 
 def main():
+    # Gate check, before writing: the sealed scorer only judges an entry
+    # of 1-180 UTF-8 characters that is not only white space. Fail loudly
+    # instead of writing an entry the gate would refuse.
+    text = ENTRY.strip()
+    if not 1 <= len(text) <= 180:
+        raise SystemExit(f"entry is {len(text)} characters, outside the 1-180 gate")
+    if "\n" in text:
+        raise SystemExit("entry must be a single line")
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
-        f.write(ENTRY)
+        f.write(text)
+    print(f"wrote entry.txt ({len(text)} characters)")
 
 
 if __name__ == "__main__":
